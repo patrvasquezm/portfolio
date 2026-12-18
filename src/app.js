@@ -1,5 +1,5 @@
-import { ICONS } from './icons.js?v=8.4';
-import { PROFILE, STACK_GROUPS, CONTENT, CHAT_API } from './data.js?v=8.4';
+import { ICONS } from './icons.js?v=8.5';
+import { PROFILE, STACK_GROUPS, CONTENT, CHAT_API } from './data.js?v=8.5';
 
 const state = {
   lang: localStorage.getItem('pv_lang') === 'en' ? 'en' : 'es',

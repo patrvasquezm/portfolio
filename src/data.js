@@ -1,4 +1,4 @@
-import { LOGOS } from './icons.js?v=8.4';
+import { LOGOS } from './icons.js?v=8.5';
 
 export const PROFILE = {
   name: 'Patricio Vásquez',
@@ -8,8 +8,8 @@ export const PROFILE = {
   cvUrl: 'uploads/Patricio_Vasquez_CV.docx.pdf',
 };
 
-// Demo de chat: modelo local Qwen2.5-1.5B expuesto con Tailscale Funnel.
-export const CHAT_API = 'https://ubuntusrv.tailef8512.ts.net:10000/api/chat';
+// Demo de chat: modelo local Qwen2.5-1.5B expuesto vía Cloudflare Tunnel.
+export const CHAT_API = 'https://llm.datalert.cl/api/chat';
 
 export const STACK_GROUPS = [
   {
