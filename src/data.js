@@ -1,4 +1,4 @@
-import { LOGOS } from './icons.js?v=8.3';
+import { LOGOS } from './icons.js?v=8.4';
 
 export const PROFILE = {
   name: 'Patricio Vásquez',
@@ -68,14 +68,14 @@ export const CONTENT = {
     },
     chat: {
       heading: 'Conversa con mi portafolio',
-      badge: 'demo · IA local',
+      badge: 'LLM Alojado localmente',
       placeholder: 'Escribe una pregunta…',
       send: 'Enviar',
       thinking: 'Pensando…',
       clear: 'Limpiar',
       close: 'Cerrar chat',
       note: 'Modelo local de 1.5B · puede equivocarse',
-      hint: 'Por ejemplo: ¿quién es Patricio?, ¿qué hizo en Creditú?, ¿qué stack usa? o háblame de Pectacular.',
+      hint: 'Por ejemplo: ¿Quién es Patricio?, ¿Qué tecnologías maneja?, ¿Qué proyectos ha desarrollado?',
       offline: 'La demo no está disponible ahora. Escríbeme a patriciovm04@gmail.com.',
       limited: 'La demo está ocupada o alcanzó su límite. Intenta en un momento.',
       error: 'Algo falló. Intenta de nuevo.',
@@ -139,14 +139,14 @@ export const CONTENT = {
     },
     chat: {
       heading: 'Chat with my portfolio',
-      badge: 'demo · local AI',
+      badge: 'Locally hosted LLM',
       placeholder: 'Type a question…',
       send: 'Send',
       thinking: 'Thinking…',
       clear: 'Clear',
       close: 'Close chat',
       note: 'Local 1.5B model · it can be wrong',
-      hint: 'For example: who is Patricio?, what did he do at Creditú?, what does his stack look like? or tell me about Pectacular.',
+      hint: 'For example: Who is Patricio?, What technologies does he work with?, What projects has he developed?',
       offline: 'The demo is offline right now. Email me at patriciovm04@gmail.com.',
       limited: 'The demo is busy or hit its limit. Try again in a moment.',
       error: 'Something went wrong. Please try again.',
