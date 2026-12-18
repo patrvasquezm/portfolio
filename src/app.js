@@ -1,5 +1,5 @@
-import { ICONS } from './icons.js';
-import { PROFILE, STACK_GROUPS, CONTENT, CHAT_API } from './data.js';
+import { ICONS } from './icons.js?v=8.3';
+import { PROFILE, STACK_GROUPS, CONTENT, CHAT_API } from './data.js?v=8.3';
 
 const state = {
   lang: localStorage.getItem('pv_lang') === 'en' ? 'en' : 'es',
@@ -11,6 +11,7 @@ const state = {
     busy: false,
     error: '',
     draft: '',
+    open: false,
   },
 };
 
@@ -51,50 +52,62 @@ async function copyEmail() {
 
 function renderChat(t) {
   const c = t.chat;
+
+  if (!state.chat.open) {
+    return `
+      <button type="button" class="chat-fab" data-action="chat-toggle" aria-label="${esc(c.heading)}" aria-expanded="false" aria-controls="chat-panel">
+        ${ICONS.chat}
+        <span>${esc(c.heading)}</span>
+      </button>
+    `;
+  }
+
   const started = state.chat.messages.length > 0;
   const messages = state.chat.messages
     .map(m => `<div class="msg msg-${m.role}">${esc(m.content)}</div>`)
     .join('');
   const live = state.chat.busy ? `<div class="msg msg-assistant typing" id="chat-live"></div>` : '';
   const error = state.chat.error ? `<div class="msg msg-error">${esc(state.chat.error)}</div>` : '';
-  const empty =
-    !started && !state.chat.busy && !state.chat.error
-      ? `<div class="chat-empty">
-          <span>${esc(c.empty)}</span>
-          <span class="chat-hint">${esc(c.hint)}</span>
-        </div>`
+  const hint =
+    !started && !state.chat.busy && !state.chat.error && c.hint
+      ? `<div class="chat-empty">${esc(c.hint)}</div>`
       : '';
 
   return `
-    <section class="section chat-section">
-      <div class="chat-head">
-        <h2 class="section-title">${esc(c.heading)}</h2>
-        <span class="chat-badge">${esc(c.badge)}</span>
+    <section class="chat-panel" id="chat-panel" role="dialog" aria-label="${esc(c.heading)}">
+      <header class="chat-panel-head">
+        <div class="chat-title">
+          ${ICONS.chat}
+          <div>
+            ${esc(c.heading)}
+            <small>${esc(c.badge)}</small>
+          </div>
+        </div>
+        <button type="button" class="chat-close" data-action="chat-toggle" aria-label="${esc(c.close)}">
+          ${ICONS.close}
+        </button>
+      </header>
+      <div class="chat-log" id="chat-log" role="log" aria-live="polite">
+        ${hint}${messages}${live}${error}
       </div>
-      <p class="chat-lead">${esc(c.lead)}</p>
-      <div class="chat">
-        <div class="chat-log" id="chat-log" role="log" aria-live="polite">
-          ${empty}${messages}${live}${error}
-        </div>
-        <form class="chat-form" id="chat-form">
-          <input
-            class="chat-input"
-            id="chat-input"
-            type="text"
-            maxlength="400"
-            autocomplete="off"
-            placeholder="${esc(c.placeholder)}"
-            value="${esc(state.chat.draft)}"
-            ${state.chat.busy ? 'disabled' : ''}
-          />
-          <button class="chat-send" type="submit" ${state.chat.busy ? 'disabled' : ''}>
-            ${state.chat.busy ? esc(c.thinking) : esc(c.send)}
-          </button>
-        </form>
-        <div class="chat-foot">
-          <span>${esc(c.note)}</span>
-          <button type="button" class="chat-clear" data-action="chat-clear" ${state.chat.busy ? 'disabled' : ''}>${esc(c.clear)}</button>
-        </div>
+      <form class="chat-form" id="chat-form">
+        <input
+          class="chat-input"
+          id="chat-input"
+          type="text"
+          maxlength="400"
+          autocomplete="off"
+          placeholder="${esc(c.placeholder)}"
+          value="${esc(state.chat.draft)}"
+          ${state.chat.busy ? 'disabled' : ''}
+        />
+        <button class="chat-send" type="submit" ${state.chat.busy ? 'disabled' : ''}>
+          ${state.chat.busy ? esc(c.thinking) : esc(c.send)}
+        </button>
+      </form>
+      <div class="chat-foot">
+        <span>${esc(c.note)}</span>
+        <button type="button" class="chat-clear" data-action="chat-clear" ${state.chat.busy ? 'disabled' : ''}>${esc(c.clear)}</button>
       </div>
     </section>
   `;
@@ -247,13 +260,12 @@ function render() {
         </div>
       </section>
 
-      ${renderChat(t)}
-
       <footer class="footer">
         <span>${esc(PROFILE.name)}</span>
         <span>${esc(t.footerRight)}</span>
       </footer>
     </main>
+    ${renderChat(t)}
   `;
 
   state.booted = true;
@@ -360,12 +372,28 @@ document.addEventListener('click', e => {
     render();
   } else if (action === 'copy-email') {
     copyEmail();
+  } else if (action === 'chat-toggle') {
+    state.chat.open = !state.chat.open;
+    render();
+    const target = state.chat.open
+      ? document.getElementById('chat-input')
+      : document.querySelector('.chat-fab');
+    if (target) target.focus();
   } else if (action === 'chat-clear') {
     state.chat.messages = [];
     state.chat.error = '';
     state.chat.draft = '';
     state.chat.busy = false;
     render();
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && state.chat.open) {
+    state.chat.open = false;
+    render();
+    const fab = document.querySelector('.chat-fab');
+    if (fab) fab.focus();
   }
 });
 

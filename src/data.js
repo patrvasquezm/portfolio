@@ -1,4 +1,4 @@
-import { LOGOS } from './icons.js';
+import { LOGOS } from './icons.js?v=8.3';
 
 export const PROFILE = {
   name: 'Patricio Vásquez',
@@ -67,15 +67,14 @@ export const CONTENT = {
       copied: 'copiado',
     },
     chat: {
-      heading: 'Pregúntale a mi portafolio',
+      heading: 'Conversa con mi portafolio',
       badge: 'demo · IA local',
-      lead: 'Un modelo pequeño (Qwen2.5-1.5B) corriendo en mi propio servidor. Pregúntale por mi experiencia, stack o proyectos.',
       placeholder: 'Escribe una pregunta…',
       send: 'Enviar',
       thinking: 'Pensando…',
       clear: 'Limpiar',
+      close: 'Cerrar chat',
       note: 'Modelo local de 1.5B · puede equivocarse',
-      empty: 'Hazme una pregunta sobre Patricio.',
       hint: 'Por ejemplo: ¿quién es Patricio?, ¿qué hizo en Creditú?, ¿qué stack usa? o háblame de Pectacular.',
       offline: 'La demo no está disponible ahora. Escríbeme a patriciovm04@gmail.com.',
       limited: 'La demo está ocupada o alcanzó su límite. Intenta en un momento.',
@@ -139,15 +138,14 @@ export const CONTENT = {
       copied: 'copied',
     },
     chat: {
-      heading: 'Ask my portfolio',
+      heading: 'Chat with my portfolio',
       badge: 'demo · local AI',
-      lead: 'A small model (Qwen2.5-1.5B) running on my own server. Ask about my experience, stack or projects.',
       placeholder: 'Type a question…',
       send: 'Send',
       thinking: 'Thinking…',
       clear: 'Clear',
+      close: 'Close chat',
       note: 'Local 1.5B model · it can be wrong',
-      empty: 'Ask me anything about Patricio.',
       hint: 'For example: who is Patricio?, what did he do at Creditú?, what does his stack look like? or tell me about Pectacular.',
       offline: 'The demo is offline right now. Email me at patriciovm04@gmail.com.',
       limited: 'The demo is busy or hit its limit. Try again in a moment.',
