@@ -8,6 +8,9 @@ export const PROFILE = {
   cvUrl: 'uploads/Patricio_Vasquez_CV.docx.pdf',
 };
 
+// Demo de chat: modelo local Qwen2.5-1.5B expuesto con Tailscale Funnel.
+export const CHAT_API = 'https://ubuntusrv.tailef8512.ts.net:10000/api/chat';
+
 export const STACK_GROUPS = [
   {
     labelEs: 'Datos & BI',
@@ -62,6 +65,26 @@ export const CONTENT = {
     links: {
       cv: 'Currículum',
       copied: 'copiado',
+    },
+    chat: {
+      heading: 'Pregúntale a mi portafolio',
+      badge: 'demo · IA local',
+      lead: 'Un modelo pequeño (Qwen2.5-1.5B) corriendo en mi propio servidor. Pregúntale por mi experiencia, stack o proyectos.',
+      placeholder: 'Escribe una pregunta…',
+      send: 'Enviar',
+      thinking: 'Pensando…',
+      clear: 'Limpiar',
+      note: 'Modelo local de 1.5B · puede equivocarse',
+      empty: 'Hazme una pregunta sobre Patricio.',
+      suggestions: [
+        '¿Quién es Patricio?',
+        '¿Qué hizo en Creditú?',
+        'Háblame de Pectacular',
+        '¿Qué stack usa?',
+      ],
+      offline: 'La demo no está disponible ahora. Escríbeme a patriciovm04@gmail.com.',
+      limited: 'La demo está ocupada o alcanzó su límite. Intenta en un momento.',
+      error: 'Algo falló. Intenta de nuevo.',
     },
     headings: {
       projects: 'Proyectos',
@@ -119,6 +142,26 @@ export const CONTENT = {
     links: {
       cv: 'Resume',
       copied: 'copied',
+    },
+    chat: {
+      heading: 'Ask my portfolio',
+      badge: 'demo · local AI',
+      lead: 'A small model (Qwen2.5-1.5B) running on my own server. Ask about my experience, stack or projects.',
+      placeholder: 'Type a question…',
+      send: 'Send',
+      thinking: 'Thinking…',
+      clear: 'Clear',
+      note: 'Local 1.5B model · it can be wrong',
+      empty: 'Ask me anything about Patricio.',
+      suggestions: [
+        'Who is Patricio?',
+        'What did he do at Creditú?',
+        'Tell me about Pectacular',
+        "What's his stack?",
+      ],
+      offline: 'The demo is offline right now. Email me at patriciovm04@gmail.com.',
+      limited: 'The demo is busy or hit its limit. Try again in a moment.',
+      error: 'Something went wrong. Please try again.',
     },
     headings: {
       projects: 'Projects',

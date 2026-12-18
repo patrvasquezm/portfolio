@@ -9,6 +9,7 @@
   --fg-muted: #6e6e6e;
   --line: #222222;
   --line-hover: #404040;
+  --panel: #151515;
 
   --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -21,6 +22,7 @@
   --fg-muted: #8a8a8a;
   --line: #e8e8e8;
   --line-hover: #b8b8b8;
+  --panel: #ffffff;
 }
 
 *, *::before, *::after {
@@ -365,6 +367,205 @@ a.item-title:hover svg {
   display: block;
 }
 
+/* Chat demo */
+.chat-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chat-head .section-title {
+  margin-bottom: 0;
+}
+
+.chat-badge {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--fg-muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.chat-lead {
+  font-size: 13.5px;
+  color: var(--fg-muted);
+  margin: 6px 0 14px;
+  max-width: 55ch;
+}
+
+.chat {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.chat:focus-within {
+  border-color: var(--line-hover);
+}
+
+.chat-log {
+  height: 250px;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-hover) transparent;
+}
+
+.chat-empty {
+  margin: auto;
+  padding: 16px 0;
+  font-size: 13px;
+  color: var(--fg-muted);
+  text-align: center;
+}
+
+.msg {
+  max-width: 88%;
+  padding: 8px 11px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msg-user {
+  align-self: flex-end;
+  background: var(--fg);
+  color: var(--bg);
+  border-bottom-right-radius: 3px;
+}
+
+.msg-assistant {
+  align-self: flex-start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 3px;
+}
+
+.msg-error {
+  align-self: flex-start;
+  color: #e07a5f;
+  font-size: 12.5px;
+  line-height: 1.5;
+  padding: 2px 4px;
+}
+
+.msg.typing::after {
+  content: '▍';
+  margin-left: 1px;
+  color: var(--fg-muted);
+  animation: caret 1s steps(1) infinite;
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.chat-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px 10px;
+}
+
+.chip {
+  font-size: 12px;
+  color: var(--fg-body);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 10px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--line-hover);
+  color: var(--fg);
+}
+
+.chat-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 13.5px;
+  outline: none;
+}
+
+.chat-input::placeholder {
+  color: var(--fg-muted);
+}
+
+.chat-input:disabled {
+  opacity: 0.5;
+}
+
+.chat-send {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 5px 12px;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.chat-send:hover:not(:disabled) {
+  border-color: var(--line-hover);
+}
+
+.chat-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.chat-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px 10px;
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+
+.chat-clear {
+  font-size: 11.5px;
+  color: var(--fg-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.chat-clear:hover:not(:disabled) {
+  color: var(--fg);
+}
+
+.chat-clear:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* Footer */
 .footer {
   margin-top: 68px;
@@ -397,10 +598,18 @@ a.item-title:hover svg {
     font-size: 12px;
     margin-bottom: 2px;
   }
+
+  .chat-log {
+    height: 220px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fade {
+    animation: none;
+  }
+
+  .msg.typing::after {
     animation: none;
   }
 }
