@@ -421,10 +421,20 @@ a.item-title:hover svg {
 
 .chat-empty {
   margin: auto;
-  padding: 16px 0;
-  font-size: 13px;
-  color: var(--fg-muted);
+  padding: 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 42ch;
   text-align: center;
+  font-size: 13px;
+  color: var(--fg-body);
+}
+
+.chat-hint {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--fg-muted);
 }
 
 .msg {
@@ -470,27 +480,6 @@ a.item-title:hover svg {
   50% {
     opacity: 0;
   }
-}
-
-.chat-suggest {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 12px 10px;
-}
-
-.chip {
-  font-size: 12px;
-  color: var(--fg-body);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 4px 10px;
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.chip:hover {
-  border-color: var(--line-hover);
-  color: var(--fg);
 }
 
 .chat-form {

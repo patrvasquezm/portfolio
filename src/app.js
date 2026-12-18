@@ -59,16 +59,11 @@ function renderChat(t) {
   const error = state.chat.error ? `<div class="msg msg-error">${esc(state.chat.error)}</div>` : '';
   const empty =
     !started && !state.chat.busy && !state.chat.error
-      ? `<div class="chat-empty">${esc(c.empty)}</div>`
+      ? `<div class="chat-empty">
+          <span>${esc(c.empty)}</span>
+          <span class="chat-hint">${esc(c.hint)}</span>
+        </div>`
       : '';
-  const chips = !started
-    ? `<div class="chat-suggest">${c.suggestions
-        .map(
-          q =>
-            `<button type="button" class="chip" data-action="chat-suggest" data-q="${esc(q)}">${esc(q)}</button>`
-        )
-        .join('')}</div>`
-    : '';
 
   return `
     <section class="section chat-section">
@@ -81,7 +76,6 @@ function renderChat(t) {
         <div class="chat-log" id="chat-log" role="log" aria-live="polite">
           ${empty}${messages}${live}${error}
         </div>
-        ${chips}
         <form class="chat-form" id="chat-form">
           <input
             class="chat-input"
@@ -156,8 +150,6 @@ function render() {
           </a>
         </div>
       </section>
-
-      ${renderChat(t)}
 
       <section class="section">
         <h2 class="section-title">${esc(t.headings.projects)}</h2>
@@ -254,6 +246,8 @@ function render() {
           </div>
         </div>
       </section>
+
+      ${renderChat(t)}
 
       <footer class="footer">
         <span>${esc(PROFILE.name)}</span>
@@ -372,9 +366,6 @@ document.addEventListener('click', e => {
     state.chat.draft = '';
     state.chat.busy = false;
     render();
-  } else if (action === 'chat-suggest') {
-    state.chat.draft = btn.dataset.q || '';
-    sendChat();
   }
 });
 
