@@ -1,5 +1,6 @@
-import { ICONS } from './icons.js?v=8.5';
-import { PROFILE, STACK_GROUPS, CONTENT, CHAT_API } from './data.js?v=8.5';
+import { ICONS } from './icons.js?v=9.3';
+import { PROFILE, STACK_GROUPS, CONTENT, CHAT_API } from './data.js?v=9.3';
+import { initAmbient } from './ambient.js?v=9.3';
 
 const state = {
   lang: localStorage.getItem('pv_lang') === 'en' ? 'en' : 'es',
@@ -16,6 +17,9 @@ const state = {
 };
 
 let copyTimer = null;
+
+const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
+const chatShortcut = isMac ? '⌘K' : 'Ctrl K';
 
 function applyPrefs() {
   document.documentElement.dataset.theme = state.theme;
@@ -50,14 +54,81 @@ async function copyEmail() {
   }, 2000);
 }
 
+function setupReveal() {
+  const els = document.querySelectorAll('.reveal');
+  if (!els.length) return;
+
+  const settle = el => {
+    el.classList.remove('reveal', 'in');
+  };
+
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!('IntersectionObserver' in window) || reduced) {
+    els.forEach(settle);
+    return;
+  }
+
+  const io = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        io.unobserve(el);
+
+        const done = () => {
+          el.removeEventListener('transitionend', onEnd);
+          settle(el);
+        };
+        const onEnd = ev => {
+          if (ev.target === el && (ev.propertyName === 'opacity' || ev.propertyName === 'transform')) done();
+        };
+
+        el.addEventListener('transitionend', onEnd);
+        el.classList.add('in');
+        setTimeout(done, 900);
+      });
+    },
+    { rootMargin: '0px 0px -6% 0px', threshold: 0.05 }
+  );
+
+  els.forEach(el => io.observe(el));
+}
+
+const clockFormat = new Intl.DateTimeFormat('es-CL', {
+  timeZone: 'America/Santiago',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+function updateClock() {
+  const nodes = document.querySelectorAll('[data-clock]');
+  if (!nodes.length) return;
+  const now = clockFormat.format(new Date());
+  nodes.forEach(node => {
+    node.textContent = now;
+  });
+}
+
+function sectionHead(num, label) {
+  return `
+    <h2 class="section-title">
+      <span class="section-num">${num}</span>
+      <span class="section-label">${esc(label)}</span>
+      <span class="section-rule" aria-hidden="true"></span>
+    </h2>
+  `;
+}
+
 function renderChat(t) {
   const c = t.chat;
 
   if (!state.chat.open) {
     return `
-      <button type="button" class="chat-fab" data-action="chat-toggle" aria-label="${esc(c.heading)}" aria-expanded="false" aria-controls="chat-panel">
+      <button type="button" class="chat-fab" data-action="chat-toggle" aria-label="${esc(c.heading)}" aria-expanded="false" aria-controls="chat-panel" aria-keyshortcuts="Meta+K Control+K">
         ${ICONS.chat}
         <span>${esc(c.heading)}</span>
+        <kbd class="chat-kbd" aria-hidden="true">${chatShortcut}</kbd>
       </button>
     `;
   }
@@ -118,8 +189,24 @@ function render() {
   const root = document.getElementById('root');
   if (!root) return;
 
+  const ui =
+    state.lang === 'es'
+      ? {
+          lang: 'Cambiar idioma a inglés',
+          theme: state.theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro',
+          copy: 'Copiar email',
+        }
+      : {
+          lang: 'Switch language to Spanish',
+          theme: state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+          copy: 'Copy email',
+        };
+
+  const firstPaint = !state.booted;
+  const sectionClass = firstPaint ? 'section reveal' : 'section';
+
   root.innerHTML = `
-    <main class="page ${state.booted ? '' : 'fade'}">
+    <main class="page ${firstPaint ? 'fade' : ''}">
       <header class="header">
         <div class="identity">
           <h1>${esc(PROFILE.name)}</h1>
@@ -127,11 +214,11 @@ function render() {
         </div>
 
         <div class="controls">
-          <button type="button" class="ctrl-btn" data-action="lang" aria-label="Idioma">
+          <button type="button" class="ctrl-btn" data-action="lang" aria-label="${ui.lang}" title="${ui.lang}">
             ${state.lang === 'es' ? 'EN' : 'ES'}
           </button>
           <span class="ctrl-sep">/</span>
-          <button type="button" class="ctrl-btn" data-action="theme" aria-label="Tema">
+          <button type="button" class="ctrl-btn" data-action="theme" aria-label="${ui.theme}" title="${ui.theme}">
             ${state.theme === 'dark' ? ICONS.sun : ICONS.moon}
           </button>
         </div>
@@ -141,7 +228,7 @@ function render() {
         ${t.intro.map(p => `<p>${esc(p)}</p>`).join('')}
 
         <div class="links">
-          <button type="button" class="link" data-action="copy-email">
+          <button type="button" class="link ${state.copied ? 'is-copied' : ''}" data-action="copy-email" aria-label="${ui.copy}" title="${ui.copy}">
             <span>${esc(PROFILE.email)}</span>
             ${state.copied ? ICONS.check : ICONS.copy}
             ${state.copied ? `<span class="copied-note">${esc(t.links.copied)}</span>` : ''}
@@ -164,8 +251,8 @@ function render() {
         </div>
       </section>
 
-      <section class="section">
-        <h2 class="section-title">${esc(t.headings.projects)}</h2>
+      <section class="${sectionClass}">
+        ${sectionHead('01', t.headings.projects)}
         <div class="list focusable">
           ${t.projects
             .map(
@@ -195,8 +282,8 @@ function render() {
         </div>
       </section>
 
-      <section class="section">
-        <h2 class="section-title">${esc(t.headings.experience)}</h2>
+      <section class="${sectionClass}">
+        ${sectionHead('02', t.headings.experience)}
         <div class="list">
           ${t.experience
             .map(
@@ -219,8 +306,8 @@ function render() {
         </div>
       </section>
 
-      <section class="section">
-        <h2 class="section-title">${esc(t.headings.stack)}</h2>
+      <section class="${sectionClass}">
+        ${sectionHead('03', t.headings.stack)}
         <div class="list">
           ${STACK_GROUPS.map(
             g => `
@@ -244,8 +331,8 @@ function render() {
         </div>
       </section>
 
-      <section class="section">
-        <h2 class="section-title">${esc(t.headings.education)}</h2>
+      <section class="${sectionClass}">
+        ${sectionHead('04', t.headings.education)}
         <div class="list">
           <div class="item">
             <div class="item-meta">${esc(t.education.period)}</div>
@@ -262,13 +349,19 @@ function render() {
 
       <footer class="footer">
         <span>${esc(PROFILE.name)}</span>
-        <span>${esc(t.footerRight)}</span>
+        <span class="footer-loc">
+          ${esc(t.footerRight)}
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <time class="footer-clock" data-clock aria-label="${state.lang === 'es' ? 'Hora local en Santiago' : 'Local time in Santiago'}">--:--</time>
+        </span>
       </footer>
     </main>
     ${renderChat(t)}
   `;
 
   state.booted = true;
+  if (firstPaint) setupReveal();
+  updateClock();
 
   const chatLog = document.getElementById('chat-log');
   if (chatLog) chatLog.scrollTop = chatLog.scrollHeight;
@@ -389,6 +482,17 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    state.chat.open = !state.chat.open;
+    render();
+    const target = state.chat.open
+      ? document.getElementById('chat-input')
+      : document.querySelector('.chat-fab');
+    if (target) target.focus();
+    return;
+  }
+
   if (e.key === 'Escape' && state.chat.open) {
     state.chat.open = false;
     render();
@@ -409,3 +513,5 @@ document.addEventListener('submit', e => {
 
 applyPrefs();
 render();
+initAmbient();
+setInterval(updateClock, 15000);

@@ -1,4 +1,4 @@
-import { LOGOS } from './icons.js?v=8.5';
+import { LOGOS } from './icons.js?v=9.3';
 
 export const PROFILE = {
   name: 'Patricio Vásquez',
